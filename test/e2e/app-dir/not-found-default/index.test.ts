@@ -71,6 +71,18 @@ describe('app dir - not found with default 404 page', () => {
     expect(await browser.elementByCss('h2').text()).toBe(
       'This page could not be found.'
     )
+
+    // The fallback's color/background must be scoped to its container,
+    // not `body`, so they cannot leak onto other pages when the segment
+    // stays mounted (e.g. cacheComponents) after navigating away.
+    const bodyBackground = await browser.eval(
+      `getComputedStyle(document.body).backgroundColor`
+    )
+    expect(bodyBackground).toBe('rgba(0, 0, 0, 0)')
+    const fallbackBackground = await browser.eval(
+      `getComputedStyle(document.querySelector('.next-error')).backgroundColor`
+    )
+    expect(['rgb(255, 255, 255)', 'rgb(0, 0, 0)']).toContain(fallbackBackground)
   })
 
   it('should be able to navigate to page with calling not-found in metadata', async () => {
